@@ -8,6 +8,7 @@ data/uploads/
 data/models/
 data/results/
 data/parsed/
+data/graph/
 qdrant_storage/
 corpus/raw/
 

@@ -10,7 +10,7 @@ answers, and judges each question.
 - Judge failures (invalid JSON) are excluded from averages and reported.
 
 Run inside the backend container, after /ingest/corpus has finished:
-    docker compose exec backend python -m ragbench.eval.mini [naive|advanced]
+    docker compose exec backend python -m ragbench.eval.mini [naive|advanced|graph_local|graph_global]
 """
 import json
 import re
@@ -106,7 +106,9 @@ def main() -> int:
             "retrieval_ms": round(r["retrieval_ms"]), "ttft_ms": round(r["ttft_ms"] or 0),
             "total_ms": round(r["total_ms"]),
             "input_tokens": r["input_tokens"], "output_tokens": r["output_tokens"],
-            **retrieval_scores(r, q["reference_passages"]),
+            # Global GraphRAG injects community summaries, not passages: recall is N/A (spec 7.2).
+            **(retrieval_scores(r, q["reference_passages"]) if pipeline != "graph_global"
+               else {"doc_hit": None, "context_recall": None}),
             **judge(judge_client, q, r["answer"]),
         }
         rows.append(row)

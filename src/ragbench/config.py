@@ -23,6 +23,11 @@ class Settings(BaseSettings):
     temperature: float = 0.0
 
     max_budget_eur: float = 5.0
+    # GraphRAG cost estimate: extraction-model prices (USD per million tokens, claude-haiku-5-5,
+    # prompts under 100K tokens) and an approximate exchange rate.
+    extraction_price_in: float = 0.10
+    extraction_price_out: float = 0.50
+    usd_to_eur: float = 0.95
 
 
 @lru_cache

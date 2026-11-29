@@ -11,3 +11,4 @@ langchain-text-splitters>=0.3
 tiktoken>=0.7
 fastembed>=0.5
 pytest>=8.0
+networkx>=3.2
