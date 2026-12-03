@@ -20,6 +20,7 @@ from pydantic import BaseModel
 from ragbench.ingestion.parser import parse_file
 from ragbench.llm.anthropic_client import AnthropicClient
 from ragbench.pipelines.advanced import AdvancedRAG
+from ragbench.pipelines.agentic import AgenticRAG
 from ragbench.graph.index import estimate_cost, get_index, make_chunks
 from ragbench.graph.extraction import Extractor
 from ragbench.pipelines.base import RAGPipeline
@@ -31,8 +32,8 @@ CORPUS_DIR = Path("corpus/raw")
 
 app = FastAPI(title="RAG-BenchLab")
 PIPELINES = {"naive": NaiveRAG, "advanced": AdvancedRAG,
-             "graph_local": GraphRAGLocal, "graph_global": GraphRAGGlobal}
-INGEST_PIPELINES = ["naive", "advanced"]  # free indexing; the graph is built by /index/graph
+             "graph_local": GraphRAGLocal, "graph_global": GraphRAGGlobal, "agentic": AgenticRAG}
+INGEST_PIPELINES = ["naive", "advanced", "agentic"]  # free indexing; the graph is built by /index/graph
 _pipelines: dict[str, RAGPipeline] = {}
 _jobs: dict[str, dict] = {}
 _job_lock = threading.Lock()
@@ -51,7 +52,8 @@ class Query(BaseModel):
     pipeline: str = "naive"
 
 
-def _run_ingest(job_id: str, paths: list[Path], graph: bool = False) -> None:
+def _run_ingest(job_id: str, paths: list[Path], graph: bool = False,
+                targets: list[str] | None = None) -> None:
     job = _jobs[job_id]
     try:
         docs = []
@@ -62,7 +64,7 @@ def _run_ingest(job_id: str, paths: list[Path], graph: bool = False) -> None:
             report = get_index().build(docs, status=lambda msg: job.update(status=f"graph: {msg}"))
             job["report"] = report
         else:
-            for name in INGEST_PIPELINES:
+            for name in targets or INGEST_PIPELINES:
                 job["status"] = f"indexing {name}"
                 _get(name).index(docs)
         job.update(status="done", indexed_documents=len(docs))
@@ -72,14 +74,15 @@ def _run_ingest(job_id: str, paths: list[Path], graph: bool = False) -> None:
         _job_lock.release()
 
 
-def _start_job(paths: list[Path], background: BackgroundTasks, graph: bool = False) -> dict:
+def _start_job(paths: list[Path], background: BackgroundTasks, graph: bool = False,
+               targets: list[str] | None = None) -> dict:
     if not paths:
         raise HTTPException(400, "No document to ingest")
     if not _job_lock.acquire(blocking=False):
         raise HTTPException(409, "An ingestion job is already running")
     job_id = uuid.uuid4().hex[:8]
     _jobs[job_id] = {"status": "queued", "documents": [p.name for p in paths]}
-    background.add_task(_run_ingest, job_id, paths, graph)
+    background.add_task(_run_ingest, job_id, paths, graph, targets)
     return {"job_id": job_id, "documents": len(paths)}
 
 
@@ -105,9 +108,17 @@ def _corpus_paths() -> list[Path]:
 
 
 @app.post("/ingest/corpus")
-def ingest_corpus(background: BackgroundTasks) -> dict:
-    """Ingest every PDF/Markdown file under corpus/raw/ (see scripts/download_corpus.py)."""
-    return _start_job(_corpus_paths(), background)
+def ingest_corpus(background: BackgroundTasks, pipelines: str | None = None) -> dict:
+    """Ingest every PDF/Markdown file under corpus/raw/ (see scripts/download_corpus.py).
+
+    `pipelines` (comma-separated, e.g. "agentic") limits indexing to those collections;
+    by default every free pipeline is (re)indexed.
+    """
+    targets = [p.strip() for p in pipelines.split(",")] if pipelines else None
+    unknown = set(targets or []) - set(INGEST_PIPELINES)
+    if unknown:
+        raise HTTPException(400, f"Not indexable by /ingest: {sorted(unknown)} (available: {INGEST_PIPELINES})")
+    return _start_job(_corpus_paths(), background, targets=targets)
 
 
 @app.post("/index/graph")

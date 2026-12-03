@@ -26,3 +26,7 @@ class LLMClient(ABC):
     @abstractmethod
     def stream(self, system: str, user: str) -> Iterator[str]:
         """Stream of text chunks."""
+
+    def generate_json(self, system: str, user: str, schema: dict, max_tokens: int = 1024) -> tuple[dict, LLMUsage]:
+        """Short control call constrained to a JSON schema (agent routing, grading, checks)."""
+        raise NotImplementedError(f"{type(self).__name__} has no structured-output support")

@@ -49,5 +49,5 @@ def test_run_builds_prompt_from_budgeted_contexts():
     assert user.endswith("Question: What?")
     assert [c.score for c in result.contexts] == [0.9, 0.8]
     assert (result.answer, result.input_tokens, result.output_tokens) == ("fake answer", 10, 3)
-    assert result.ttft_ms == 5.0
+    assert result.ttft_ms == result.retrieval_ms + 5.0  # TTFT counts from request receipt
     assert result.total_ms >= result.retrieval_ms >= 0

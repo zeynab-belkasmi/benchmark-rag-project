@@ -10,7 +10,7 @@ answers, and judges each question.
 - Judge failures (invalid JSON) are excluded from averages and reported.
 
 Run inside the backend container, after /ingest/corpus has finished:
-    docker compose exec backend python -m ragbench.eval.mini [naive|advanced|graph_local|graph_global]
+    docker compose exec backend python -m ragbench.eval.mini [naive|advanced|graph_local|graph_global|agentic]
 """
 import json
 import re
@@ -100,21 +100,28 @@ def main() -> int:
         if not q["question"]:
             continue
         r = query(q["question"], pipeline)
+        flags = r.get("flags") or {}
+        # Global GraphRAG injects community summaries and the P4 direct route injects nothing:
+        # recall is N/A for both (spec 7.2).
+        no_passages = pipeline == "graph_global" or flags.get("route") == "direct"
         row = {
             "id": q["id"], "type": q["type"], "answer": r["answer"],
             "sources": sorted({c["metadata"].get("source", "")[:3] for c in r["contexts"]}),
             "retrieval_ms": round(r["retrieval_ms"]), "ttft_ms": round(r["ttft_ms"] or 0),
             "total_ms": round(r["total_ms"]),
             "input_tokens": r["input_tokens"], "output_tokens": r["output_tokens"],
-            # Global GraphRAG injects community summaries, not passages: recall is N/A (spec 7.2).
-            **(retrieval_scores(r, q["reference_passages"]) if pipeline != "graph_global"
+            **(retrieval_scores(r, q["reference_passages"]) if not no_passages
                else {"doc_hit": None, "context_recall": None}),
+            **({"flags": flags} if flags else {}),
             **judge(judge_client, q, r["answer"]),
         }
         rows.append(row)
         print(f"{row['id']} {row['type']:<13} {str(row['verdict']):<10} "
               f"recall={row['context_recall'] if row['context_recall'] is None else round(row['context_recall'], 2)} "
-              f"src={row['sources']} ttft={row['ttft_ms']}ms | {row['reason'][:90]}")
+              f"src={row['sources']} ttft={row['ttft_ms']}ms"
+              + (f" route={flags.get('route')} retrievals={flags.get('retrievals')} "
+                 f"low_conf={flags.get('low_confidence')} faithful={flags.get('faithful')}" if flags else "")
+              + f" | {row['reason'][:90]}")
 
     judged = [r for r in rows if r["verdict"]]
     score = {"correct": 1.0, "partial": 0.5, "incorrect": 0.0}
@@ -130,6 +137,12 @@ def main() -> int:
     for t in sorted({r["type"] for r in judged}):
         sub = [r for r in judged if r["type"] == t]
         print(f"  {t:<13} n={len(sub)} correctness={statistics.mean(score[r['verdict']] for r in sub):.2f}")
+    flagged = [r["flags"] for r in rows if "flags" in r]
+    if flagged:
+        routes = {k: sum(f.get("route") == k for f in flagged) for k in ("vector", "graph", "direct")}
+        print(f"routes: {routes}, low confidence: {sum(bool(f.get('low_confidence')) for f in flagged)}, "
+              f"unfaithful: {sum(f.get('faithful') is False for f in flagged)}, "
+              f"median input tokens (all calls): {statistics.median(r['input_tokens'] for r in rows)}")
     print(f"median ttft: {statistics.median(r['ttft_ms'] for r in rows)} ms, "
           f"median total: {statistics.median(r['total_ms'] for r in rows)} ms")
 
