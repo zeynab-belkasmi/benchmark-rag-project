@@ -1,0 +1,760 @@
+{
+ "_comment": "Full evaluation set (50 questions, spec 7.1). q01-q10 are the mini set (data/eval_mini.json); q11-q50 are a DRAFT written by Claude from the parsed corpus text and must be validated by the user. Types: factual (20), multi_passage (15), relational + global (10: 'relational' links named papers, 'global' is a corpus-wide thematic question), no_answer (5). 'reference_passages' lists {doc, quote}: doc is the SOURCES.md ID, quote a whitespace-normalised excerpt. Every q11-q50 quote was found verbatim in data/parsed/; some q01-q10 quotes differ from the parsed text by Markdown or hyphenation only.",
+ "questions": [
+  {
+   "id": "q01",
+   "type": "factual",
+   "question": "Which three quality dimensions does the Ragas framework measure for a RAG pipeline?",
+   "reference_answer": "Faithfulness (the answer is grounded in the retrieved context), Answer Relevance (the answer addresses the question) and Context Relevance (the retrieved context is focused and contains little irrelevant information).",
+   "reference_passages": [
+    {
+     "doc": "B01",
+     "quote": "First, Faithfulness refers to the idea that the answer should be grounded in the given context."
+    },
+    {
+     "doc": "B01",
+     "quote": "Second, Answer Relevance refers to the idea that the generated answer should address the actual question that was provided."
+    },
+    {
+     "doc": "B01",
+     "quote": "Finally, Context Relevance refers to the idea that the retrieved context should be focused"
+    }
+   ]
+  },
+  {
+   "id": "q02",
+   "type": "factual",
+   "question": "On the WikiEval dataset, how often did Ragas faithfulness predictions agree with human annotators, compared with the GPT Score and GPT Ranking baselines?",
+   "reference_answer": "Ragas reached 0.95 accuracy for faithfulness, against 0.72 for GPT Score and 0.54 for GPT Ranking.",
+   "reference_passages": [
+    {
+     "doc": "B01",
+     "quote": "Table 1: Agreement with human annotators in pairwise comparisons of faithfulness, answer relevance and context relevance, using the WikEval dataset (accuracy)."
+    }
+   ]
+  },
+  {
+   "id": "q03",
+   "type": "factual",
+   "question": "With Llama3.1-70B on the En.QA dataset, how does the F1 score of order-preserve RAG with 48K tokens compare with the same model reading the full context without RAG?",
+   "reference_answer": "Order-preserve RAG with 48K tokens reaches 47.25 F1, while the long-context Llama3.1-70B without RAG gets 34.26 F1 using about 117K tokens.",
+   "reference_passages": [
+    {
+     "doc": "A08",
+     "quote": "the approach without RAG only achieves a 34.26 F1 score on EN.QA with an average of 117K tokens as input. In contrast, our OP-RAG with 48K tokens as input attains a 47.25 F1 score."
+    }
+   ]
+  },
+  {
+   "id": "q04",
+   "type": "factual",
+   "question": "In the hybrid-search question answering system, which BM25 boost value gave the best retrieval score, and what nDCG did it reach?",
+   "reference_answer": "A BM25 boost of 0.3, with a context nDCG of 0.868.",
+   "reference_passages": [
+    {
+     "doc": "A06",
+     "quote": "The optimal BM25 content boost was found to be 0.3, achieving the highest NDCG score."
+    }
+   ]
+  },
+  {
+   "id": "q05",
+   "type": "multi_passage",
+   "question": "Why can retrieving or supplying more context degrade the quality of a RAG answer?",
+   "reference_answer": "More context raises the chance of covering the relevant passage, but it also adds irrelevant or distracting chunks. In OP-RAG, answer quality rises and then falls as more chunks are retrieved (inverted U-shaped curve). Ragas likewise notes that long contexts cost more and that LLMs are less effective at exploiting them, especially for information in the middle.",
+   "reference_passages": [
+    {
+     "doc": "A08",
+     "quote": "as the number of retrieved chunks increases, the answer quality initially rises and then declines."
+    },
+    {
+     "doc": "A08",
+     "quote": "the likelihood of introducing irrelevant or distracting information also increases."
+    },
+    {
+     "doc": "B01",
+     "quote": "when context passages are too long, LLMs are often less effective in exploiting that context, especially for information that is provided in the middle of the context passage"
+    }
+   ]
+  },
+  {
+   "id": "q06",
+   "type": "multi_passage",
+   "question": "How do the Ragas paper and the hybrid-search paper each check that their automatic (LLM-based) evaluation agrees with humans?",
+   "reference_answer": "Ragas builds WikiEval (50 Wikipedia pages) and compares each metric's pairwise preferences with human annotators (accuracy, e.g. 0.95 for faithfulness). The hybrid-search paper compares GPT-4 accuracy scores with binary human feedback on 14 overlapping queries and reports a Pearson correlation of 0.89, noting that the sample is small.",
+   "reference_passages": [
+    {
+     "doc": "B01",
+     "quote": "we selected 50 Wikipedia pages covering events that have happened since the start of 2022"
+    },
+    {
+     "doc": "B01",
+     "quote": "We count how often the answer/context preferred by the model"
+    },
+    {
+     "doc": "A06",
+     "quote": "a subset of 14 queries that appeared in both golden dataset and a larger human evaluation dataset"
+    },
+    {
+     "doc": "A06",
+     "quote": "Pearson correlation coefficient = 0.89"
+    }
+   ]
+  },
+  {
+   "id": "q07",
+   "type": "multi_passage",
+   "question": "What chunking settings (size and overlap) are used in the GraphRAG, order-preserve RAG and hybrid-search papers?",
+   "reference_answer": "GraphRAG splits its corpora into 600-token chunks with 100-token overlaps. Order-preserve RAG uses 128-token chunks with no overlap. The hybrid-search system settles on about 1000-character chunks (ending on a sentence delimiter) with a 100-character overlap.",
+   "reference_passages": [
+    {
+     "doc": "A03",
+     "quote": "600-token text chunks, with 100-token overlaps between chunks"
+    },
+    {
+     "doc": "A08",
+     "quote": "We set the chunk size as 128 tokens on all datasets. Chunks are non-overlapped."
+    },
+    {
+     "doc": "A06",
+     "quote": "an approximate chunk size of 1000 characters with a split ensuring it ends on a sentence delimiter, with an overlap of 100 characters"
+    }
+   ]
+  },
+  {
+   "id": "q08",
+   "type": "relational",
+   "question": "How do GraphRAG and RAPTOR each organise a document collection into a hierarchy of summaries, and what is the main structural difference?",
+   "reference_answer": "GraphRAG has an LLM build an entity knowledge graph, partitions it into hierarchical communities with the Leiden algorithm, and summarises each community; global questions are answered from these community summaries. RAPTOR instead recursively clusters text chunks and summarises the clusters into a tree whose levels are retrieved. The difference: GraphRAG's hierarchy is derived from entity relations in a graph, RAPTOR's from clustering of text similarity.",
+   "reference_passages": [
+    {
+     "doc": "A03",
+     "quote": "Community detection (e.g., Leiden, Traag et al., 2019) is used to partition the graph index"
+    },
+    {
+     "doc": "A02",
+     "quote": "recursively embedding, clustering, and summarizing chunks of text, constructing a tree with differing levels of summarization from the bottom up"
+    }
+   ]
+  },
+  {
+   "id": "q09",
+   "type": "relational",
+   "question": "How is the faithfulness/groundedness of an answer measured in the Ragas paper and in the hybrid-search paper, and what do the two definitions have in common?",
+   "reference_answer": "Ragas extracts statements from the answer and asks an LLM whether each is supported by the context; the score is the fraction of supported statements. The hybrid-search paper asks an LLM judge to rate on a 0-1 scale how well the response is supported by and does not contradict the retrieved context. Both define the quality as support of the answer by the retrieved context, judged by an LLM.",
+   "reference_passages": [
+    {
+     "doc": "B01",
+     "quote": "The final faithfulness score, F, is then computed as F = |V| / |S|"
+    },
+    {
+     "doc": "A06",
+     "quote": "A response is considered grounded if it is supported by and does not contradict the given context."
+    }
+   ]
+  },
+  {
+   "id": "q10",
+   "type": "no_answer",
+   "question": "How much did it cost in dollars to evaluate the WikiEval dataset with gpt-3.5-turbo-16k in the Ragas paper?",
+   "reference_answer": "NO_ANSWER: the corpus does not report this cost. The system should abstain.",
+   "reference_passages": []
+  },
+  {
+   "id": "q11",
+   "type": "factual",
+   "question": "What are the four types of reflection tokens used by Self-RAG?",
+   "reference_answer": "Retrieve (decides whether to retrieve), IsRel (is the passage relevant), IsSup (is the output supported by the passage: fully, partially or not) and IsUse (how useful the response is, on a 1-5 scale). The last three are critique tokens.",
+   "reference_passages": [
+    {
+     "doc": "A01",
+     "quote": "Table 1: Four types of reflection tokens used in SELF-RAG. Each type uses several tokens to represent its output values."
+    }
+   ]
+  },
+  {
+   "id": "q12",
+   "type": "factual",
+   "question": "What pass@1 accuracy does Reflexion reach on HumanEval, and how does it compare with GPT-4?",
+   "reference_answer": "Reflexion reaches 91% pass@1 on HumanEval, above the previous state of the art, GPT-4, at 80%.",
+   "reference_passages": [
+    {
+     "doc": "C02",
+     "quote": "Reflexion achieves a 91% pass@1 accuracy on the HumanEval coding benchmark, surpassing the previous state-of-the-art GPT-4 that achieves 80%."
+    }
+   ]
+  },
+  {
+   "id": "q13",
+   "type": "factual",
+   "question": "On the Game of 24 task, what success rate does Tree of Thoughts reach compared with GPT-4 using chain-of-thought prompting?",
+   "reference_answer": "Tree of Thoughts solves 74% of the tasks, against only 4% for GPT-4 with chain-of-thought prompting.",
+   "reference_passages": [
+    {
+     "doc": "C03",
+     "quote": "in Game of 24, while GPT-4 with chain-of-thought prompting only solved 4% of tasks, our method achieved a success rate of 74%."
+    }
+   ]
+  },
+  {
+   "id": "q14",
+   "type": "factual",
+   "question": "How many API calls does the Gorilla APIBench dataset contain, and from which model hubs do they come?",
+   "reference_answer": "1,645 API calls, collected from three hubs: HuggingFace, TorchHub and TensorFlow Hub.",
+   "reference_passages": [
+    {
+     "doc": "C04",
+     "quote": "We then converted the model cards for each of these 1,645 API calls into a json object"
+    },
+    {
+     "doc": "C04",
+     "quote": "we introduce APIBench, a comprehensive dataset consisting of HuggingFace, TorchHub, and TensorHub APIs."
+    }
+   ]
+  },
+  {
+   "id": "q15",
+   "type": "factual",
+   "question": "Which three pitfalls of Zero-shot-CoT does the Plan-and-Solve paper identify?",
+   "reference_answer": "Calculation errors, missing-step errors and semantic misunderstanding errors. Plan-and-Solve targets missing steps; PS+ adds detailed instructions against calculation errors.",
+   "reference_passages": [
+    {
+     "doc": "C05",
+     "quote": "it still suffers from three pitfalls: calculation errors, missing-step errors, and semantic misunderstanding errors."
+    }
+   ]
+  },
+  {
+   "id": "q16",
+   "type": "factual",
+   "question": "Which actions can a ReAct agent take in its Wikipedia API for question answering?",
+   "reference_answer": "Three actions: search[entity] (returns the first 5 sentences of the entity's page or suggests similar entities), lookup[string] (returns the next sentence containing the string, like Ctrl+F) and finish[answer] (ends the task with the answer).",
+   "reference_passages": [
+    {
+     "doc": "C01",
+     "quote": "We design a simple Wikipedia web API with three types of actions to support interactive information retrieval"
+    },
+    {
+     "doc": "C01",
+     "quote": "which returns the first 5 sentences from the corresponding entity wiki page if it exists"
+    }
+   ]
+  },
+  {
+   "id": "q17",
+   "type": "factual",
+   "question": "By how much does ReAct improve the success rate over imitation and reinforcement learning methods on ALFWorld and WebShop?",
+   "reference_answer": "By an absolute 34% on ALFWorld and 10% on WebShop, while being prompted with only one or two in-context examples.",
+   "reference_passages": [
+    {
+     "doc": "C01",
+     "quote": "ReAct outperforms imitation and reinforcement learning methods by an absolute success rate of 34% and 10% respectively"
+    }
+   ]
+  },
+  {
+   "id": "q18",
+   "type": "factual",
+   "question": "What inputs does ARES require before it can evaluate a RAG system?",
+   "reference_answer": "Three inputs: an in-domain passage set, a human preference validation set of about 150 annotated datapoints or more, and a few (five or more) in-domain example queries and answers used to prompt the LLM for synthetic data generation.",
+   "reference_passages": [
+    {
+     "doc": "B02",
+     "quote": "There are three required inputs: an in-domain passage set, a human preference validation set of approximately 150 annotated datapoints (or more), and few-shot examples of in-domain queries and answers (five or more examples)"
+    }
+   ]
+  },
+  {
+   "id": "q19",
+   "type": "factual",
+   "question": "How much does eRAG improve the correlation with downstream RAG performance, and what is its computational advantage?",
+   "reference_answer": "eRAG improves Kendall's tau correlation by 0.168 to 0.494 (absolute) over baseline methods, and consumes up to 50 times less GPU memory than end-to-end evaluation, with better runtime.",
+   "reference_passages": [
+    {
+     "doc": "B03",
+     "quote": "we observe an absolute improvement in Kendall’s tau correlation ranging between 0.168 and 0.494 across the evaluated datasets"
+    },
+    {
+     "doc": "B03",
+     "quote": "consuming up to 50 times less GPU memory than end-to-end evaluation"
+    }
+   ]
+  },
+  {
+   "id": "q20",
+   "type": "factual",
+   "question": "In the DeclineCraft benchmark, what does the Correct Abstention Rate measure, and how many LLMs were evaluated?",
+   "reference_answer": "The Correct Abstention Rate (CAR) measures how often models acknowledge insufficient knowledge on unanswerable questions; 27 LLMs were evaluated.",
+   "reference_passages": [
+    {
+     "doc": "B04",
+     "quote": "Across 27 LLMs, we measure Correct Abstention Rate (CAR; how often models acknowledge insufficient knowledge on unanswerable questions)"
+    }
+   ]
+  },
+  {
+   "id": "q21",
+   "type": "factual",
+   "question": "Which publicly available model performs best on MMTEB, and how many parameters does it have?",
+   "reference_answer": "multilingual-e5-large-instruct, with only 560 million parameters.",
+   "reference_passages": [
+    {
+     "doc": "R01",
+     "quote": "the best-performing publicly available model is multilingual-e5-large-instruct with only 560 million parameters"
+    }
+   ]
+  },
+  {
+   "id": "q22",
+   "type": "factual",
+   "question": "How many question-context-answer triples does T2-RAGBench contain, and what share of its questions did experts validate as context-independent?",
+   "reference_answer": "23,088 triples; experts validated 91.3% of the questions as context-independent.",
+   "reference_passages": [
+    {
+     "doc": "R02",
+     "quote": "validated by experts as 91.3% context-independent questions"
+    }
+   ]
+  },
+  {
+   "id": "q23",
+   "type": "factual",
+   "question": "How many reranking methods and variants are evaluated in the empirical analysis of LLM-based rerankers?",
+   "reference_answer": "22 methods, including 40 variants depending on the LLM used.",
+   "reference_passages": [
+    {
+     "doc": "A07",
+     "quote": "We evaluate in total 22 methods, including 40 variants (depending on used LLM)"
+    }
+   ]
+  },
+  {
+   "id": "q24",
+   "type": "factual",
+   "question": "What is FutureQueryEval and why was it introduced?",
+   "reference_answer": "A new benchmark introduced in the reranker study, with queries and documents unseen by models until May 2025, to test the generalization of rerankers on novel content without training-data contamination.",
+   "reference_passages": [
+    {
+     "doc": "A07",
+     "quote": "a new benchmark we introduced to test generalization on queries and documents unseen by models until May 2025"
+    }
+   ]
+  },
+  {
+   "id": "q25",
+   "type": "factual",
+   "question": "How many synthetic samples does the SynAgent-RAG dataset contain, and what is it for?",
+   "reference_answer": "16,987 synthetic samples, used to instruction-finetune small open-source LLMs (e.g. Llama-3-8B) so they can run the Agent-UniRAG approach.",
+   "reference_passages": [
+    {
+     "doc": "C07",
+     "quote": "which obtains 16,987 synthetic samples to enable small open-source modern LLMs"
+    }
+   ]
+  },
+  {
+   "id": "q26",
+   "type": "factual",
+   "question": "What gain on the QuALITY benchmark does RAPTOR report when combined with GPT-4?",
+   "reference_answer": "Coupling RAPTOR retrieval with GPT-4 improves the best performance on QuALITY by 20% in absolute accuracy.",
+   "reference_passages": [
+    {
+     "doc": "A02",
+     "quote": "by coupling RAPTOR retrieval with the use of GPT-4, we can improve the best performance on the QuALITY benchmark by 20% in absolute accuracy."
+    }
+   ]
+  },
+  {
+   "id": "q27",
+   "type": "multi_passage",
+   "question": "On which tasks is Reflexion evaluated, how large are its gains over strong baselines, and which model generates actions for AlfWorld?",
+   "reference_answer": "Reflexion is evaluated on sequential decision-making (AlfWorld), reasoning/search QA (HotPotQA) and programming (HumanEval, MBPP, LeetcodeHard). It improves over strong baselines by 22% on AlfWorld, 20% on HotPotQA and 11% on HumanEval. ReAct is used as the action generator for AlfWorld.",
+   "reference_passages": [
+    {
+     "doc": "C02",
+     "quote": "Reflexion improves performance over strong baselines by 22% in AlfWorld, 20% in HotPotQA, and 11% on HumanEval."
+    },
+    {
+     "doc": "C02",
+     "quote": "We use ReAct [30] as the action generator"
+    }
+   ]
+  },
+  {
+   "id": "q28",
+   "type": "multi_passage",
+   "question": "In T2-RAGBench, which retrieval method works best on text-and-table data, and how does the cross-encoder reranker perform?",
+   "reference_answer": "Hybrid BM25 (dense + sparse) is the most effective and consistently beats base RAG on Number Match, MRR@3 and R@3; the reranker performs worse than both base RAG and Hybrid BM25, suggesting the reranking model struggles with text-and-table data.",
+   "reference_passages": [
+    {
+     "doc": "R02",
+     "quote": "consistently outperforms base RAG in Number Match, MRR@3, and R@3 on average"
+    },
+    {
+     "doc": "R02",
+     "quote": "suggesting that the reranking model struggles with text-and-table data"
+    }
+   ]
+  },
+  {
+   "id": "q29",
+   "type": "multi_passage",
+   "question": "According to DeclineCraft, how do single-shot retrieval, iterative RAG and adding query rewriting with reranking affect the correct abstention rate?",
+   "reference_answer": "Single-shot retrieval significantly raises CAR in 38 of 40 configurations compared with no retrieval. Iterative RAG (up to two further retrieval rounds) significantly lowers CAR versus single-shot RAG in 30 of 40 configurations, with little change in answer accuracy (68.5% to 69.3%). Adding query rewriting and reranking to hybrid retrieval lowers CAR for all 12 models tested.",
+   "reference_passages": [
+    {
+     "doc": "B04",
+     "quote": "single-shot retrieval significantly raises CAR in 38 of 40 configurations"
+    },
+    {
+     "doc": "B04",
+     "quote": "significantly lowers CAR versus single-shot RAG in 30 of 40 configurations"
+    },
+    {
+     "doc": "B04",
+     "quote": "Adding query rewriting and reranking to hybrid (dense & sparse) retrieval lowers CAR for all 12 models tested."
+    }
+   ]
+  },
+  {
+   "id": "q30",
+   "type": "multi_passage",
+   "question": "What does the LOFT benchmark show about long-context language models compared with specialised retrieval systems, and where do they still fall short?",
+   "reference_answer": "At 128k tokens, long-context models rival a leading text retriever (Gecko), and Gemini even surpasses multi-modal retrievers such as CLIP, without being trained for these tasks. They still lag significantly on multi-hop compositional reasoning such as SQL-like tasks, and their performance varies a lot with the prompting strategy.",
+   "reference_passages": [
+    {
+     "doc": "R03",
+     "quote": "At the 128k token level, the largest size comparable across all models, LCLMs rival the performance of Gecko"
+    },
+    {
+     "doc": "R03",
+     "quote": "However, LCLMs lag significantly on complex multi-hop compositional reasoning tasks"
+    }
+   ]
+  },
+  {
+   "id": "q31",
+   "type": "multi_passage",
+   "question": "In the evaluation revisiting long context versus RAG, which approach wins on question answering, which retrieval methods hold up, and where does RAG keep an advantage?",
+   "reference_answer": "Long context generally outperforms RAG on QA benchmarks, especially Wikipedia-based questions. Summarization-based retrieval performs comparably to long context while chunk-based retrieval lags behind. RAG keeps an advantage on dialogue-based and general questions.",
+   "reference_passages": [
+    {
+     "doc": "A09",
+     "quote": "We show that LC generally outperforms RAG in question-answering benchmarks, especially for Wikipedia-based questions."
+    },
+    {
+     "doc": "A09",
+     "quote": "Summarization-based retrieval performs comparably to LC, while chunk-based retrieval lags behind."
+    }
+   ]
+  },
+  {
+   "id": "q32",
+   "type": "multi_passage",
+   "question": "What are the three stages of the ARES evaluation pipeline?",
+   "reference_answer": "First, an LM generates a synthetic dataset of question-answer pairs from the corpus passages. Second, three lightweight judges (context relevance, answer faithfulness, answer relevance) are fine-tuned with a contrastive objective. Third, the RAG systems are scored with prediction-powered inference (PPI), using the small human-annotated set to correct the judges' errors.",
+   "reference_passages": [
+    {
+     "doc": "B02",
+     "quote": "First, it leverages an LM to construct a synthetic dataset of question–answer pairs, derived from the passages in the corpus."
+    },
+    {
+     "doc": "B02",
+     "quote": "These judges are lightweight models fine-tuned against a contrastive learning objective."
+    },
+    {
+     "doc": "B02",
+     "quote": "Third, ARES scores the different RAG systems being assessed using prediction-powered inference"
+    }
+   ]
+  },
+  {
+   "id": "q33",
+   "type": "multi_passage",
+   "question": "On which datasets and with which criteria is GraphRAG compared with vector RAG?",
+   "reference_answer": "Two datasets of about one million tokens: podcast transcripts (Behind the Tech with Kevin Scott) and news articles from September 2013 to December 2023. An LLM judge compares answers pairwise on comprehensiveness, diversity, empowerment and directness (directness acting as a control that opposes the first two).",
+   "reference_passages": [
+    {
+     "doc": "A03",
+     "quote": "a podcast featuring conversations between Microsoft CTO Kevin Scott and various thought leaders in science and technology"
+    },
+    {
+     "doc": "A03",
+     "quote": "A benchmark dataset comprised of news articles published from September 2013 to December 2023"
+    },
+    {
+     "doc": "A03",
+     "quote": "Since directness is effectively in opposition to comprehensiveness and diversity, we would not expect any method to win across all four criteria."
+    }
+   ]
+  },
+  {
+   "id": "q34",
+   "type": "multi_passage",
+   "question": "On knowledge-intensive tasks (HotpotQA, Fever), how does ReAct compare with chain-of-thought, and which approach works best overall?",
+   "reference_answer": "ReAct beats vanilla action generation and is competitive with chain-of-thought; by interacting with a Wikipedia API it reduces CoT's hallucination and error propagation. The best approach overall combines ReAct and CoT (self-consistency), using both internal knowledge and externally obtained information.",
+   "reference_passages": [
+    {
+     "doc": "C01",
+     "quote": "The best approach overall is a combination of ReAct and CoT that allows for the use of both internal knowledge and externally obtained information during reasoning."
+    },
+    {
+     "doc": "C01",
+     "quote": "ReAct overcomes prevalent issues of hallucination and error propagation in chain-of-thought reasoning by interacting with a simple Wikipedia API"
+    }
+   ]
+  },
+  {
+   "id": "q35",
+   "type": "multi_passage",
+   "question": "How does Self-RAG differ from common RAG approaches in when it retrieves and how it checks its output?",
+   "reference_answer": "Common RAG retrieves a fixed number of passages indiscriminately, without ensuring the output is supported by them. Self-RAG trains one LM to retrieve on demand and to generate reflection tokens that signal the need for retrieval and critique the relevance of passages and the support and usefulness of its own output.",
+   "reference_passages": [
+    {
+     "doc": "A01",
+     "quote": "signal the need for retrieval or confirm the output’s relevance, support, or completeness"
+    },
+    {
+     "doc": "A01",
+     "quote": "In contrast, common RAG approaches retrieve passages indiscriminately, without ensuring complete support from cited sources."
+    }
+   ]
+  },
+  {
+   "id": "q36",
+   "type": "multi_passage",
+   "question": "How is Auto-RAG trained and evaluated, and how does it decide how many retrieval iterations to run?",
+   "reference_answer": "Auto-RAG fine-tunes open-source LLMs such as Llama-3-8B-Instruct on synthesised reasoning-based decision instructions for iterative retrieval. It is evaluated on six benchmarks covering open-domain and multi-hop QA. It adjusts the number of iterations autonomously, based on question difficulty and the utility of the retrieved knowledge, and stops when enough information has been gathered.",
+   "reference_passages": [
+    {
+     "doc": "C06",
+     "quote": "fine-tuned the latest open-source LLMs, such as Llama-3-8B-Instruct"
+    },
+    {
+     "doc": "C06",
+     "quote": "We conduct experiments on six representative benchmarks, covering both open-domain QA"
+    },
+    {
+     "doc": "C06",
+     "quote": "Auto-RAG can autonomously adjust the number of iterations based on the difficulty of the questions and the utility of the retrieved knowledge"
+    }
+   ]
+  },
+  {
+   "id": "q37",
+   "type": "multi_passage",
+   "question": "How large is MMTEB, and how does it reduce the cost of evaluation?",
+   "reference_answer": "MMTEB covers over 500 quality-controlled evaluation tasks across 250+ languages. It cuts cost with a downsampling method based on inter-task correlation that preserves model rankings, plus hard-negative sampling for retrieval; its zero-shot English benchmark keeps a similar ranking while needing only 2% of the original documents.",
+   "reference_passages": [
+    {
+     "doc": "R01",
+     "quote": "evaluation tasks across 250+ languages"
+    },
+    {
+     "doc": "R01",
+     "quote": "we introduce a novel downsampling method based on inter-task correlation, ensuring a diverse selection while preserving relative model rankings"
+    },
+    {
+     "doc": "R01",
+     "quote": "only requires 2% of the original documents vastly reducing the computational cost"
+    }
+   ]
+  },
+  {
+   "id": "q38",
+   "type": "multi_passage",
+   "question": "How does Gorilla compare with GPT-4 on writing API calls, and what do its authors observe about adding retrieval?",
+   "reference_answer": "Gorilla, a fine-tuned LLaMA model, outperforms GPT-4 on API functionality accuracy and reduces hallucination errors. Its authors observe that augmenting an LLM with retrieval does not always improve performance and can sometimes hurt it.",
+   "reference_passages": [
+    {
+     "doc": "C04",
+     "quote": "We find that Gorilla significantly outperforms GPT-4 in terms of API functionality accuracy as well as reducing hallucination errors."
+    },
+    {
+     "doc": "C04",
+     "quote": "Surprisingly, we find that augmenting a LLM with retrieval, does not always lead to improved performance, and can at-times hurt performance."
+    }
+   ]
+  },
+  {
+   "id": "q39",
+   "type": "global",
+   "question": "Across the corpus, what evidence is given for and against replacing RAG with long-context language models?",
+   "reference_answer": "Against replacing RAG: order-preserve RAG with Llama3.1-70B beats the same model reading the full context, with far fewer tokens (47.25 vs 34.26 F1 on En.QA). For long context: long context generally outperforms RAG on QA benchmarks, especially Wikipedia-based ones, and LOFT shows long-context models rivalling specialised retrievers at 128k tokens. Nuances: summarization-based retrieval matches long context, RAG keeps an advantage on dialogue and general questions, and long-context models still struggle with compositional (SQL-like) reasoning.",
+   "reference_passages": [
+    {
+     "doc": "A08",
+     "quote": "Our OP-RAG uses Llama3.1-70B as generator, which significantly outperforms its counterpart using Llama3.1-70B without RAG."
+    },
+    {
+     "doc": "A09",
+     "quote": "We show that LC generally outperforms RAG in question-answering benchmarks, especially for Wikipedia-based questions."
+    },
+    {
+     "doc": "R03",
+     "quote": "At the 128k token level, the largest size comparable across all models, LCLMs rival the performance of Gecko"
+    }
+   ]
+  },
+  {
+   "id": "q40",
+   "type": "global",
+   "question": "What approaches to evaluating RAG systems with little human annotation does the corpus describe, and how do they differ?",
+   "reference_answer": "Ragas uses an LLM with prompts to score faithfulness, answer relevance and context relevance without reference answers. ARES generates synthetic data, fine-tunes lightweight judges and corrects them with prediction-powered inference on about 150 human annotations. eRAG evaluates retrieval by feeding each retrieved document alone to the RAG LLM and scoring its output against the downstream labels, which correlates better with end-to-end performance and is cheaper.",
+   "reference_passages": [
+    {
+     "doc": "B01",
+     "quote": "refers to the idea that the answer should be grounded in the given context."
+    },
+    {
+     "doc": "B02",
+     "quote": "Third, ARES scores the different RAG systems being assessed using prediction-powered inference"
+    },
+    {
+     "doc": "B03",
+     "quote": "where each document in the retrieval list is individually utilized by the large language model within the RAG system"
+    }
+   ]
+  },
+  {
+   "id": "q41",
+   "type": "global",
+   "question": "How do the adaptive or agentic RAG methods in the corpus decide whether to retrieve again or to stop?",
+   "reference_answer": "Self-RAG emits a Retrieve reflection token to decide when to retrieve. Auto-RAG lets the fine-tuned LLM plan retrievals and refine queries until it judges it has enough information, adapting the number of iterations. Agent-UniRAG runs a loop that ends when its planner confirms sufficient evidence or a compute budget is reached. DeclineCraft warns that such iterative retrieval lowers correct abstention compared with single-shot RAG.",
+   "reference_passages": [
+    {
+     "doc": "A01",
+     "quote": "signal the need for retrieval or confirm the output’s relevance, support, or completeness"
+    },
+    {
+     "doc": "C06",
+     "quote": "This process continues until sufficient external information is gathered"
+    },
+    {
+     "doc": "C07",
+     "quote": "the agent operates within a loop that can be terminated either by the agent itself or when reaching a preconfigured computing budget"
+    },
+    {
+     "doc": "B04",
+     "quote": "significantly lowers CAR versus single-shot RAG in 30 of 40 configurations"
+    }
+   ]
+  },
+  {
+   "id": "q42",
+   "type": "global",
+   "question": "What roles do graphs play in the graph-based RAG approaches of the corpus?",
+   "reference_answer": "GraphRAG builds an entity graph from the text, groups it into communities and pre-summarises them to answer global sensemaking questions. GRAG retrieves textual subgraphs from networked documents with a linear-time divide-and-conquer strategy and gives the LLM both a text view and a graph view. SubgraphRAG retrieves subgraphs from an existing knowledge graph with a lightweight MLP scoring triples in parallel, with directional structural distances, so that even small LLMs can reason over them.",
+   "reference_passages": [
+    {
+     "doc": "A04",
+     "quote": "we propose a novel divide-and-conquer strategy that retrieves the optimal subgraph structure in linear time"
+    },
+    {
+     "doc": "A05",
+     "quote": "integrates a lightweight multilayer perceptron (MLP) with a parallel triple-scoring mechanism for efficient and flexible subgraph retrieval"
+    },
+    {
+     "doc": "A03",
+     "quote": "GraphRAG leads to substantial improvements over a conventional RAG baseline for both the comprehensiveness and diversity of generated answers"
+    }
+   ]
+  },
+  {
+   "id": "q43",
+   "type": "global",
+   "question": "In which forms does LLM self-evaluation or self-reflection appear in the corpus?",
+   "reference_answer": "Self-RAG generates critique tokens judging passage relevance and output support/usefulness. Reflexion agents write verbal reflections on task feedback into an episodic memory used in later trials. Tree of Thoughts has the model self-evaluate intermediate thoughts to choose, look ahead or backtrack during search.",
+   "reference_passages": [
+    {
+     "doc": "A01",
+     "quote": "Table 1: Four types of reflection tokens used in SELF-RAG. Each type uses several tokens to represent its output values."
+    },
+    {
+     "doc": "C02",
+     "quote": "Reflexion agents verbally reflect on task feedback signals, then maintain their own reflective text in an episodic memory buffer"
+    },
+    {
+     "doc": "C03",
+     "quote": "self-evaluating choices to decide the next course of action"
+    }
+   ]
+  },
+  {
+   "id": "q44",
+   "type": "relational",
+   "question": "How does Reflexion relate to ReAct?",
+   "reference_answer": "Reflexion uses ReAct (and chain-of-thought) as Actor models that generate actions; for AlfWorld, ReAct is the action generator. Reflexion adds self-reflection on feedback stored in memory on top of such an agent, improving AlfWorld success by 22% over the baseline.",
+   "reference_passages": [
+    {
+     "doc": "C02",
+     "quote": "We explore various Actor models, including Chain of Thought [26] and ReAct [30]."
+    },
+    {
+     "doc": "C02",
+     "quote": "We use ReAct [30] as the action generator"
+    }
+   ]
+  },
+  {
+   "id": "q45",
+   "type": "relational",
+   "question": "What do the domain-specific hybrid-search paper and T2-RAGBench conclude about combining sparse (BM25) and dense retrieval?",
+   "reference_answer": "Both find that combining them helps: the hybrid-search QA system (fine-tuned dense retriever + BM25 and other signals with tunable boosts) outperforms its single-retriever system, and T2-RAGBench finds Hybrid BM25 the most effective method on text-and-table data.",
+   "reference_passages": [
+    {
+     "doc": "A06",
+     "quote": "Experimental results indicate that this hybrid method outperforms our single-retriever system"
+    },
+    {
+     "doc": "R02",
+     "quote": "as the most effective approach for text-and-table data"
+    }
+   ]
+  },
+  {
+   "id": "q46",
+   "type": "relational",
+   "question": "What do the reranker study and T2-RAGBench suggest about the limits of rerankers in RAG?",
+   "reference_answer": "The reranker study finds that LLM-based rerankers excel on familiar queries but generalise unevenly to novel queries (FutureQueryEval), with lightweight models offering comparable efficiency. T2-RAGBench finds that a cross-encoder reranker performs worse than base and Hybrid BM25 retrieval on text-and-table data. Rerankers are therefore not a guaranteed gain: it depends on query novelty and data type.",
+   "reference_passages": [
+    {
+     "doc": "A07",
+     "quote": "their generalization ability to novel queries varies, with lightweight models offering comparable efficiency"
+    },
+    {
+     "doc": "R02",
+     "quote": "suggesting that the reranking model struggles with text-and-table data"
+    }
+   ]
+  },
+  {
+   "id": "q47",
+   "type": "no_answer",
+   "question": "What average score does the bge-m3 embedding model obtain on the MMTEB benchmark?",
+   "reference_answer": "The corpus does not contain this information: the MMTEB paper does not report bge-m3. The system should say so rather than guess.",
+   "reference_passages": []
+  },
+  {
+   "id": "q48",
+   "type": "no_answer",
+   "question": "What GPU hardware did the Reflexion authors use to run their HumanEval experiments?",
+   "reference_answer": "The corpus does not contain this information: the Reflexion paper does not mention GPU hardware. The system should say so rather than guess.",
+   "reference_passages": []
+  },
+  {
+   "id": "q49",
+   "type": "no_answer",
+   "question": "How much did it cost in US dollars to build the GraphRAG index for the podcast transcripts dataset?",
+   "reference_answer": "The corpus does not contain this information: the GraphRAG paper gives no dollar cost for indexing. The system should say so rather than guess.",
+   "reference_passages": []
+  },
+  {
+   "id": "q50",
+   "type": "no_answer",
+   "question": "What success rate does Tree of Thoughts achieve on HotpotQA?",
+   "reference_answer": "The corpus does not contain this information: Tree of Thoughts is evaluated on Game of 24, Creative Writing and Mini Crosswords, not HotpotQA. The system should say so rather than guess.",
+   "reference_passages": []
+  }
+ ]
+}

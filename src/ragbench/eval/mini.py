@@ -10,7 +10,9 @@ answers, and judges each question.
 - Judge failures (invalid JSON) are excluded from averages and reported.
 
 Run inside the backend container, after /ingest/corpus has finished:
-    docker compose exec backend python -m ragbench.eval.mini [naive|advanced|graph_local|graph_global|agentic]
+    docker compose exec backend python -m ragbench.eval.mini [naive|advanced|graph_local|graph_global|agentic] [dataset.json]
+
+The dataset defaults to data/eval_mini.json; pass data/eval_dataset.json for the 50 questions.
 """
 import json
 import re
@@ -93,7 +95,8 @@ def judge(client: AnthropicClient, q: dict, answer: str) -> dict:
 
 def main() -> int:
     pipeline = sys.argv[1] if len(sys.argv) > 1 else "naive"
-    questions = json.loads(DATASET.read_text(encoding="utf-8"))["questions"]
+    dataset = Path(sys.argv[2]) if len(sys.argv) > 2 else DATASET
+    questions = json.loads(dataset.read_text(encoding="utf-8"))["questions"]
     judge_client = AnthropicClient(model=get_settings().judge_model)
     rows = []
     for q in questions:
@@ -148,7 +151,8 @@ def main() -> int:
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     # Timestamped so that two runs on the same day never overwrite each other.
-    out = OUT_DIR / f"mini_eval_{pipeline}_{datetime.now():%Y-%m-%d_%H%M%S}.json"
+    prefix = "mini_eval" if dataset == DATASET else dataset.stem
+    out = OUT_DIR / f"{prefix}_{pipeline}_{datetime.now():%Y-%m-%d_%H%M%S}.json"
     out.write_text(json.dumps(rows, indent=1, ensure_ascii=False), encoding="utf-8")
     print(f"saved {out}")
     return 0
